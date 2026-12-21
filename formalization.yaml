@@ -1,0 +1,83 @@
+version: "v0.4"
+project:
+  name: "A weighted-cover criterion for packing twelve unit squares"
+  description: >-
+    We prove a sufficient condition for a square containing twelve independently
+    rotated unit squares with disjoint interiors to have side at least 993/250.
+    We reduce continuous orientations to a finite cover in the tangent half-angle
+    parameter and translations to weighted inner-square tests on rectangles of
+    centers. The symmetry, budget, parameter cover and per-bin capture inequalities
+    are explicit hypotheses. The supplied numerical certificate is checked externally.
+  authors: ["Sehoon Kim"]
+  responsible_maintainers: ["Sehoon Kim"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52C15"]
+sources:
+  - title: "A weighted-cover criterion with adaptive midpoint bins for twelve unit squares"
+    type: original-proof
+    relationship: other
+    note: "This project supplies a Lean proof of the conditional criterion using the weighted-cover method."
+  - title: "The Squares Project, twelve unit squares"
+    type: other
+    id: "https://squaremath.org/cases/12.html"
+    relationship: background
+    note: "Problem and prior work including independent claims of exact optimality."
+  - title: "A weighted point certificate for s(12) at 9929/2500"
+    authors: ["unnir (Numaro)"]
+    type: other
+    id: "https://github.com/unnir/s12-lower-bound-3.9716/tree/064c2955670765321aaf1c0a2d5c778949daab6b"
+    relationship: background
+    note: "Starting point for the external numerical experiment. Includes prior work by Evan Daniel and Ryu Sungjoon."
+    license: "MIT"
+related_formalizations:
+  - id: "https://github.com/Queuingtheorydotcom/Jatloe12SquaresFormalized"
+    relationship: independent
+    note: "Separate approach to the exact side length. This project proves a conditional weighted-cover criterion."
+  - id: "https://github.com/hol-light-family/SquarePacking"
+    relationship: independent
+    note: "HOL Light formalization of the exact packing problem."
+status:
+  scope: >-
+    Conditional reduction for twelve squares, including boundary contact,
+    orientation reduction and the inner-square estimate. Numerical tests are
+    external. The single declaration hole in Challenge is excluded.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex agents wrote the Lean proofs, optimized point weights and locations
+        using linear programming, implemented a midpoint checker, ran an additional
+        interval sweep using Ryu Sungjoon's checker, built the Lean project and
+        checked theorem dependencies.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Apple Silicon Mac"
+      prompting_notes: "Investigate the 3.972 lower bound and formalize the geometric reduction."
+  spend_usd: "not tracked"
+  notes: "Sehoon Kim directed the research. Codex wrote the code and the accompanying text."
+fidelity:
+  divergences: >-
+    The numerical certificate is separate evidence. Lean assumes the capture
+    inequalities for every admissible center, the parameter cover, and the
+    symmetry and budget of the point family. The conclusion is a lower bound.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "Codex checked the statement and dependencies. Independent human review is pending."
+alignment:
+  namespace: SquarePacking.Midpoint
+  statements:
+    - source: "Weighted-cover criterion for twelve unit squares"
+      lean: SquarePacking.Midpoint.twelve_of_sweep
+      module: Solution
+      status: proved
+      note: "Conditional implication with explicit geometric and weight assumptions."
+acknowledgements: "Weighted covers by Evan Daniel, Ryu Sungjoon and unnir (Numaro), The Squares Project, Lean and Mathlib."
