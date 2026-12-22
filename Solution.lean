@@ -17,12 +17,6 @@ noncomputable section
 namespace SquarePacking.Midpoint
 open Angular
 
-def target : ℝ := 15886400 / 3999597
-
-def midpoint (k n : ℕ) : ℝ := (2*(k : ℝ)+1)/(2*(n : ℝ))
-def shrink (n : ℕ) : ℝ := (n : ℝ)/((n : ℝ)+1)
-def width (t : ℝ) := cosParam t + sinParam t
-
 theorem width_mono {u t : ℝ} (hu : 0 ≤ u) (hut : u ≤ t) (ht : t^2 + 2*t ≤ 1) :
     width u ≤ width t := by
   have h : 0 ≤ (t-u)*(1-t-u-t*u) := by
@@ -78,21 +72,6 @@ private theorem rotate {a b c s x y : ℝ} {n : ℕ} (hn : 0 < (n : ℝ))
   exact (add_le_add ((mul_le_of_le_one_left (abs_nonneg _) hd).trans hx)
     (mul_le_mul h hy (abs_nonneg _) (by positivity))).trans_eq hfit
 
-def core (k n : ℕ) (z p : Point) : Prop :=
-  let a := cosParam (midpoint k n)
-  let b := sinParam (midpoint k n)
-  |a*(p.1-z.1)+b*(p.2-z.2)| ≤ shrink n / 2 ∧
-  |-b*(p.1-z.1)+a*(p.2-z.2)| ≤ shrink n / 2
-
-def centers (k n : ℕ) (z : Point) : Prop :=
-  let wall := width ((k : ℝ)/n)/2
-  wall ≤ z.1 ∧ z.1 ≤ target/2 ∧ wall ≤ z.2 ∧ z.2 ≤ target/2
-
-/-- The last bin may extend beyond the first octant. -/
-def covers (bins : Finset (ℕ × ℕ)) : Prop :=
-  ∀ t : ℝ, 0 ≤ t → t^2+2*t ≤ 1 → ∃ k n : ℕ, (k,n) ∈ bins ∧
-    0 < n ∧ (k : ℝ)/n ≤ t ∧ t ≤ ((k : ℝ)+1)/n
-
 theorem contains_core {bins : Finset (ℕ × ℕ)} (hcover : covers bins)
     {u : UnitSquare} (hs : 0 ≤ u.s) (hsc : u.s ≤ u.c)
     (hx : u.center.1 ≤ target / 2) (hy : u.center.2 ≤ target / 2)
@@ -127,11 +106,6 @@ theorem contains_core {bins : Finset (ℕ × ℕ)} (hcover : covers bins)
     exact herr
 
 variable {ι : Type} [Fintype ι]
-
-def Sweep (bins : Finset (ℕ × ℕ)) (point : ι → Point) (weight : ι → ℕ) (W : ℕ) : Prop := by
-  classical
-  exact ∀ k n : ℕ, (k,n) ∈ bins → ∀ z, centers k n z →
-    W ≤ ∑ i, if core k n z (point i) then weight i else 0
 
 theorem twelve_of_sweep {bins : Finset (ℕ × ℕ)} {W : ℕ} {side : ℝ} {q : Fin 12 → UnitSquare}
     (point : ι → Point) (weight : ι → ℕ)

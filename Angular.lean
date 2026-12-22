@@ -21,8 +21,6 @@ def original : ℝ := 9929 / 2500
 def enlarged : ℝ := 39716078 / 10000000
 def ratio : ℝ := original / enlarged
 
-def cosParam (v : ℝ) := (1 - v^2) / (1 + v^2)
-def sinParam (v : ℝ) := 2*v / (1 + v^2)
 def param (j : ℕ) : ℝ := j / 96000
 def step (j : ℕ) : ℝ := 1 / (96000 * (1 + param j * (param j + 1/96000)))
 def sigma (j : ℕ) : ℝ := (1 + step j ^ 2) / (1 + 2*step j - step j ^ 2)

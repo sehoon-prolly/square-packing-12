@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Fintype.BigOperators
+public import Geometry
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -22,31 +20,7 @@ noncomputable section
 
 namespace SquarePacking
 
-abbrev Point := ℝ × ℝ
-
-/-- The two unit axes are (c,s) and (-s,c). Each square chooses its own axes. -/
-structure UnitSquare where
-  center : Point
-  c : ℝ
-  s : ℝ
-  unit : c ^ 2 + s ^ 2 = 1
-
-def InBox (side : ℝ) (p : Point) : Prop :=
-  0 ≤ p.1 ∧ p.1 ≤ side ∧ 0 ≤ p.2 ∧ p.2 ≤ side
-
 namespace UnitSquare
-
-def coord (q : UnitSquare) (p : Point) (a b : ℝ) : ℝ :=
-  a * (p.1 - q.center.1) + b * (p.2 - q.center.2)
-
-def Closed (q : UnitSquare) (p : Point) : Prop :=
-  |q.coord p q.c q.s| ≤ 1 / 2 ∧ |q.coord p (-q.s) q.c| ≤ 1 / 2
-
-def Interior (q : UnitSquare) (p : Point) : Prop :=
-  |q.coord p q.c q.s| < 1 / 2 ∧ |q.coord p (-q.s) q.c| < 1 / 2
-
-def Contained (q : UnitSquare) (side : ℝ) : Prop :=
-  ∀ p, q.Closed p → InBox side p
 
 theorem Interior.closed {q : UnitSquare} {p : Point} (h : q.Interior p) : q.Closed p :=
   ⟨h.1.le, h.2.le⟩
@@ -115,12 +89,6 @@ theorem Contained.transpose {q : UnitSquare} {side : ℝ} (h : q.Contained side)
   exact ⟨hx, hx', hy, hy'⟩
 
 end UnitSquare
-
-/-- Boundary contact between tiles is permitted. -/
-structure Packing {n : ℕ} (side : ℝ) (q : Fin n → UnitSquare) : Prop where
-  nonneg : 0 ≤ side
-  contained : ∀ i, (q i).Contained side
-  disjoint : ∀ i j p, (q i).Interior p → (q j).Interior p → i = j
 
 theorem Packing.separate {n : ℕ} {side target : ℝ} {q : Fin n → UnitSquare}
     (pack : Packing side q) (hlt : side < target) :
